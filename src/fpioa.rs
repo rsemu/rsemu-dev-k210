@@ -444,8 +444,8 @@ struct Listener {
     mask: [u32; WORDS],
 }
 
-impl core::fmt::Debug for Listener {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Debug for Listener {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         f.debug_struct("Listener").field("mask", &self.mask).finish()
     }
 }
@@ -538,7 +538,7 @@ impl Fabric {
                     .filter(|&n| s.drives[n] != before[n])
                     .map(|n| (n, s.drives[n]))
                     .collect(),
-                inputs: core::array::from_fn(|w| s.fn_in[w] ^ inputs[w]),
+                inputs: ::core::array::from_fn(|w| s.fn_in[w] ^ inputs[w]),
             }
         };
         self.act(&changes);

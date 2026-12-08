@@ -141,7 +141,7 @@ use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
+use ::core::fmt;
 
 use crate::bus::i2c::{
     Ack, Address, BYTE_HALF_PERIODS, Direction, I2cBus, START_HALF_PERIODS, STOP_HALF_PERIODS,

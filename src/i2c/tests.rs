@@ -57,7 +57,7 @@
 
     impl Target {
         fn take(&self) -> Vec<Event> {
-            core::mem::take(&mut self.inner.lock().log)
+            ::core::mem::take(&mut self.inner.lock().log)
         }
     }
 
@@ -74,7 +74,7 @@
         fn write(&self, byte: u8) -> Ack {
             let mut inner = self.inner.lock();
             inner.log.push(Event::Write(byte));
-            if core::mem::take(&mut inner.expect_pointer) {
+            if ::core::mem::take(&mut inner.expect_pointer) {
                 inner.pointer = usize::from(byte) % 16;
             } else {
                 let at = inner.pointer;

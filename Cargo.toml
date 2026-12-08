@@ -1,0 +1,136 @@
+[package]
+name          = "rsemu-dev-k210"
+version       = "0.1.0"
+edition       = "2024"
+# The floor rsemu holds to (its Cargo.toml says why); CI builds on it.
+rust-version  = "1.91"
+authors       = ["Karpeles Lab Inc."]
+license       = "MIT"
+description   = "Kendryte K210 peripherals and boards for the rsemu emulator"
+repository    = "https://github.com/rsemu/rsemu-dev-k210"
+homepage      = "https://github.com/rsemu/rsemu"
+readme        = "README.md"
+keywords      = ["emulator", "emulation", "no_std"]
+categories    = ["emulators", "no-std"]
+# What ships is what a dependent compiles: `src/` and the files it
+# `include_str!`s. Tests, docs, scripts and CI stay in the repository, and so
+# do the in-tree unit-test files, which only `cfg(test)` declares.
+exclude = [
+    "/.github",
+    "/docs",
+    "/scripts",
+    "/tests",
+    "/fuzz",
+    "/benches",
+    "/CLAUDE.md",
+    "/release-plz.toml",
+    "/CHANGELOG.md",
+    "/src/**/tests.rs",
+    "/src/**/tests/",
+    "/src/**/tests_*.rs",
+    "/src/**/*tests.rs",
+    "/src/**/conformance.rs",
+    "/machines/tests",
+]
+
+[dependencies]
+rsemu-core = { version = "0.1", default-features = false }
+rsemu-bus = { version = "0.1", default-features = false }
+rsemu-cpu-riscv = { version = "0.1", default-features = false, optional = true }
+rsemu-dev-platform = { version = "0.1", default-features = false }
+rsemu-dev-storage = { version = "0.1", default-features = false, optional = true }
+rsemu-dev-display = { version = "0.1", default-features = false, optional = true }
+rsemu-dev-periph = { version = "0.1", default-features = false }
+
+[features]
+# `std` is a default feature, as in rsemu: `--no-default-features` is the
+# `no_std` build. A dependent names exactly the components it wants; every
+# component feature has the same name as in rsemu, and a name that belongs to
+# another rsemu crate is forwarded to it (docs/split/design.md §3).
+default = ["std", "dev-k210"]
+
+# `cpu-riscv`'s `cpu-riscv`, forwarded: the code here names it.
+cpu-riscv = ["rsemu-cpu-riscv", "rsemu-cpu-riscv/cpu-riscv", "rsemu-dev-display?/cpu-riscv"]
+
+# `dev-periph`'s `dev-camera`, forwarded: the code here names it.
+dev-camera = ["rsemu-dev-periph/dev-camera", "rsemu-bus/bus-i2c"]
+
+# `dev-storage`'s `dev-flash-spinor`, forwarded: the code here names it.
+dev-flash-spinor = ["rsemu-dev-storage", "rsemu-dev-storage/dev-flash-spinor", "rsemu-bus/bus-spi", "rsemu-core/dev-medium"]
+
+# The Kendryte K210's on-chip peripherals (src/dev/k210): SYSCTL with its
+# PLLs, clock gates, resets and DMA handshake selector; the FPIOA pin mux and
+# both GPIO blocks; UARTHS and the three DW 8250-class UARTs; the DW_apb_ssi
+# SPI masters with their LCD and flash paths; the DW_axi_dmac; the
+# DW_apb_timers, watchdogs and RTC; SHA256, AES and OTP; the DVP camera
+# interface; and the behavioural boot ROM that loads an image from SPI flash
+# and exports the `printf` second-stage loaders call.
+# Sources: the K210 datasheet and the Kendryte standalone SDK's Apache-2.0
+# register headers. `no_std + alloc`, no `unsafe`, no dependencies. Needs
+# `bus-spi` and `bus-i2c` because the SPI and I2C controllers are masters on
+# those buses, and the DVP's SCCB is an I2C master too. The I2C
+# controller is the DW_apb_i2c core the RP2350 shares (src/dev/dw_apb_i2c.rs,
+# compiled for either chip); `dev-uart-ns16550` is the 16550 core UART1-3
+# wrap rather than copy.
+dev-k210 = ["rsemu-bus/bus-spi", "rsemu-bus/bus-i2c", "rsemu-dev-platform/dev-uart-ns16550", "rsemu-dev-platform/dev-k210"]
+
+# The Kendryte K210 (machines/k210-soc.machine, and machines/k210.machine on a
+# Maix Dock's board): two RV64GC harts with the
+# privileged specification 1.9.1 the chip implements (`part = "k210"`: `sptbr`
+# and `mstatus.VM` rather than `satp`, `PUM` rather than `SUM`, `mucounteren`
+# and `mscounteren`, `sfence.vm`), 6 MiB of SRAM and the 2 MiB AI SRAM, the
+# CLINT and PLIC, every block of `dev-k210`, a 16 MiB NOR flash on SPI3 that
+# the boot ROM loads the image from, and an ST7789 panel on SPI0 -- the parts
+# the Krux boards (M5StickV, Maix Amigo/Dock/Cube, ...) are built on. The KPU,
+# the FFT and I2S are not modelled. Adds no dependencies.
+machine-k210 = ["cpu-riscv", "rsemu-dev-platform/dev-riscv", "dev-k210", "dev-flash-spinor", "rsemu-dev-display", "rsemu-dev-display/dev-st77xx", "dev-camera", "rsemu-bus/bus-i2c", "rsemu-bus/bus-i8080", "rsemu-bus/bus-spi", "rsemu-core/dev-fdt", "rsemu-core/dev-medium", "rsemu-dev-platform/dev-uart-ns16550"]
+
+# M5Stack's StickV (machines/m5stickv.machine): the K210 of `machine-k210`
+# (its chip-only base, machines/k210-soc.machine) with the StickV's 1.14"
+# 135x240 ST7789 IPS panel, its AXP192 power-management IC on I2C0 and its A
+# and B buttons on GPIO -- the board Krux's `maixpy_m5stickv` build runs on.
+# Adds no dependencies.
+machine-m5stickv = ["machine-k210", "rsemu-dev-periph/dev-axp192", "rsemu-dev-periph/dev-keypad-matrix", "cpu-riscv", "dev-camera", "dev-flash-spinor", "dev-k210", "rsemu-bus/bus-i2c", "rsemu-bus/bus-i8080", "rsemu-bus/bus-spi", "rsemu-core/dev-fdt", "rsemu-core/dev-medium", "rsemu-dev-platform/dev-riscv", "rsemu-dev-display", "rsemu-dev-display/dev-st77xx", "rsemu-dev-platform/dev-uart-ns16550"]
+
+# Sipeed's Maix Amigo (machines/maix-amigo.machine): the K210 of
+# `machine-k210` (its chip-only base, machines/k210-soc.machine) with its 3.5"
+# 320x480 ILI9486 panel on SPI0 in octal frame format (the 8-bit MCU bus, D/CX
+# on a GPIOHS pin), its FT6x36 touch panel and AXP173 PMU on I2C0, its OV7740
+# camera and its three buttons -- the board Krux's `maixpy_amigo` build runs
+# on. Adds no dependencies.
+machine-maix-amigo = ["machine-k210", "rsemu-dev-display", "rsemu-dev-display/dev-ili9488", "rsemu-dev-periph/dev-axp192", "rsemu-dev-periph/dev-ft6x06", "rsemu-dev-periph/dev-keypad-matrix", "cpu-riscv", "dev-camera", "dev-flash-spinor", "dev-k210", "rsemu-bus/bus-i2c", "rsemu-bus/bus-i8080", "rsemu-bus/bus-spi", "rsemu-core/dev-fdt", "rsemu-core/dev-medium", "rsemu-dev-platform/dev-riscv", "rsemu-dev-display/dev-st77xx", "rsemu-dev-platform/dev-uart-ns16550"]
+
+# Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
+# every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
+std = ["rsemu-bus/std", "rsemu-core/std", "rsemu-cpu-riscv?/std", "rsemu-dev-display?/std", "rsemu-dev-periph/std", "rsemu-dev-platform/std", "rsemu-dev-storage?/std"]
+
+# The optional dependency on `rsemu-cpu-riscv`, turned on by the features that need it.
+rsemu-cpu-riscv = ["dep:rsemu-cpu-riscv"]
+
+# The optional dependency on `rsemu-dev-display`, turned on by the features that need it.
+rsemu-dev-display = ["dep:rsemu-dev-display"]
+
+# The optional dependency on `rsemu-dev-storage`, turned on by the features that need it.
+rsemu-dev-storage = ["dep:rsemu-dev-storage"]
+
+[lints.rust]
+# Scoped `#[allow(unsafe_code)]` only in the subsystems rsemu's CLAUDE.md lists.
+unsafe_code       = "deny"
+missing_docs      = "warn"
+unreachable_pub   = "warn"
+
+[lints.clippy]
+# Guest arithmetic wraps by definition, so the intent is spelled out at every
+# site rather than inherited from the build profile.
+arithmetic_side_effects = "allow"
+
+# See rsemu's Cargo.toml: full DWARF makes the test binaries enormous.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

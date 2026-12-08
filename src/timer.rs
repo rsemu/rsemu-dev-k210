@@ -89,7 +89,7 @@ use alloc::string::ToString;
 use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
+use ::core::fmt;
 
 use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind};
 use crate::core::error::{BusError, Error, Result};

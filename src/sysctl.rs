@@ -524,7 +524,7 @@ impl State {
     }
 
     fn dma_channels(&self) -> [bool; DMA_CHANNELS] {
-        core::array::from_fn(|ch| {
+        ::core::array::from_fn(|ch| {
             self.selected(ch)
                 .is_some_and(|req| self.dma_req & (1 << req) != 0)
         })

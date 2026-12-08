@@ -210,7 +210,7 @@ use alloc::string::ToString;
 use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
+use ::core::fmt;
 
 use crate::bus::spi::{ChipSelect, Lines, SpiBus, buses};
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
@@ -1659,7 +1659,7 @@ pub(crate) mod tests {
         }
 
         pub(crate) fn take(&self) -> Vec<Event> {
-            core::mem::take(&mut *self.log.lock())
+            ::core::mem::take(&mut *self.log.lock())
         }
 
         pub(crate) fn words(&self) -> Vec<u32> {

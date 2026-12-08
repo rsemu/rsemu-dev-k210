@@ -513,7 +513,7 @@ impl Boot {
     }
 
     /// The application the flash holds, checked as the ROM checks it.
-    fn image_from_flash(&self) -> core::result::Result<Vec<u8>, String> {
+    fn image_from_flash(&self) -> ::core::result::Result<Vec<u8>, String> {
         let header = self.read_flash(0, HEADER);
         let len = u32::from_le_bytes([header[1], header[2], header[3], header[4]]);
         match header[0] {

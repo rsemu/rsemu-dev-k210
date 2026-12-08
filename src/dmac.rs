@@ -137,7 +137,7 @@ use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec;
 use alloc::vec::Vec;
-use core::fmt;
+use ::core::fmt;
 
 use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{BusError, Error, Result};
@@ -639,7 +639,7 @@ impl Shared {
     fn new() -> Shared {
         Shared {
             state: Mutex::with_rank(LockRank::DEVICE, State::RESET),
-            req: core::array::from_fn(|_| AtomicBool::new(false)),
+            req: ::core::array::from_fn(|_| AtomicBool::new(false)),
             irqs: Mutex::with_rank(LockRank::WIRE, [const { None }; CHANNELS]),
             bus: Mutex::with_rank(LockRank::LEAF, None),
             tick: AtomicU64::new(0),
@@ -943,7 +943,7 @@ impl Shared {
     fn refresh_irq(&self) {
         let levels: [bool; CHANNELS] = {
             let state = self.state.lock();
-            core::array::from_fn(|n| state.irq(n))
+            ::core::array::from_fn(|n| state.irq(n))
         };
         let irqs = self.irqs.lock().clone();
         for (irq, level) in irqs.iter().zip(levels) {

@@ -17,7 +17,7 @@
     }
 
     /// `otp_read_byte`, register for register.
-    fn read_data(dev: &Otp, addr: u32, len: u32) -> core::result::Result<Vec<u8>, ()> {
+    fn read_data(dev: &Otp, addr: u32, len: u32) -> ::core::result::Result<Vec<u8>, ()> {
         write(dev, 22, 0); // otp_cle
         write(dev, reg::MODE, 0);
         write(dev, reg::WRG_ADR_FLAG, 0);

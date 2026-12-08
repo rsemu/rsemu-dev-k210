@@ -18,7 +18,7 @@ pub static K210_SOC: CatalogEntry = CatalogEntry {
     name: "k210-soc",
     summary: "Kendryte K210 alone: two RV64GC harts (privileged 1.9.1), 8 MiB SRAM, 16 MiB SPI flash; the base the K210 boards extend",
     media: &["firmware", "flash"],
-    source: include_str!("../../../machines/k210-soc.machine"),
+    source: include_str!("../machines/k210-soc.machine"),
 };
 
 /// A Kendryte K210 on a Sipeed Maix Dock/Go: [`K210_SOC`] with an ST7789
@@ -30,7 +30,7 @@ pub static K210: CatalogEntry = CatalogEntry {
     name: "k210",
     summary: "Kendryte K210 (Maix, Krux boards): two RV64GC harts (privileged 1.9.1), 8 MiB SRAM, 16 MiB SPI flash, ST7789 panel",
     media: &["firmware", "flash"],
-    source: include_str!("../../../machines/k210.machine"),
+    source: include_str!("../machines/k210.machine"),
 };
 
 /// M5Stack's StickV: [`K210_SOC`] with its 1.14" 135x240 ST7789 IPS panel,
@@ -43,7 +43,7 @@ pub static M5STICKV: CatalogEntry = CatalogEntry {
     name: "m5stickv",
     summary: "M5Stack StickV: a K210 with a 135x240 ST7789 IPS panel, an AXP192 PMU and two buttons (Krux's M5StickV)",
     media: &["firmware", "flash"],
-    source: include_str!("../../../machines/m5stickv.machine"),
+    source: include_str!("../machines/m5stickv.machine"),
 };
 
 /// Sipeed's Maix Amigo: [`K210_SOC`] with its 3.5" 320x480 ILI9486 panel on
@@ -56,7 +56,7 @@ pub static MAIX_AMIGO: CatalogEntry = CatalogEntry {
     name: "maix-amigo",
     summary: "Sipeed Maix Amigo: a K210 with a 320x480 ILI9486 panel, FT6x36 touch, an AXP173 PMU, an OV7740 camera and three buttons (Krux's Amigo)",
     media: &["firmware", "flash"],
-    source: include_str!("../../../machines/maix-amigo.machine"),
+    source: include_str!("../machines/maix-amigo.machine"),
 };
 
 /// Add this family's boards, chip templates and built-in images to `c`, and

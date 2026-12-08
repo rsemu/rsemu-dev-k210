@@ -138,7 +138,7 @@ pub(crate) fn sha256(message: &[u8]) -> [u8; 32] {
     padded.extend_from_slice(&(message.len() as u64).wrapping_mul(8).to_be_bytes());
     let mut h = H0;
     for chunk in padded.as_chunks::<64>().0 {
-        let block: [u32; 16] = core::array::from_fn(|i| {
+        let block: [u32; 16] = ::core::array::from_fn(|i| {
             u32::from_be_bytes([
                 chunk[4 * i],
                 chunk[4 * i + 1],
