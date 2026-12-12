@@ -42,6 +42,17 @@ rsemu-dev-storage = { version = "0.2", default-features = false, optional = true
 rsemu-dev-display = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-periph = { version = "0.2", default-features = false }
 
+[dev-dependencies]
+# The families the integration tests' catalog composes (tests/common/mod.rs),
+# with what the boards place: the RISC-V core with its translated engine (one
+# test holds it to the interpreter's hashes), the SPI flash, the ST7789 and
+# ILI9488 with their panel capture, and the camera, keypad, AXP192 and
+# FT6x06.
+rsemu-cpu-riscv = { version = "0.2", features = ["cpu-riscv", "cpu-riscv-lift", "jit"] }
+rsemu-dev-storage = { version = "0.2", features = ["dev-flash-spinor"] }
+rsemu-dev-display = { version = "0.2", features = ["dev-st77xx", "dev-ili9488"] }
+rsemu-dev-periph = { version = "0.2", features = ["dev-camera", "dev-keypad-matrix", "dev-axp192", "dev-ft6x06"] }
+
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
 # `no_std` build. A dependent names exactly the components it wants; every
