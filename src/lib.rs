@@ -4,8 +4,9 @@
 //! under the Sipeed Maix modules, the M5StickV and the other boards Krux runs
 //! on — as separate device classes a `.machine` file places at the addresses
 //! the datasheet gives them. `machines/k210.machine` is that file. The two
-//! processors are `cpu.riscv` with `part = "k210"`, and the CLINT and PLIC are
-//! [`rsemu_dev_platform::riscv`]'s.
+//! processors are `cpu.riscv` with `part = "k210"`. The
+//! [RISC-V platform devices](https://docs.rs/rsemu-dev-platform/latest/rsemu_dev_platform/riscv/)
+//! provide the CLINT and PLIC.
 //!
 //! | Module | Class | Covers |
 //! | --- | --- | --- |
