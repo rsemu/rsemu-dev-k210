@@ -1,4 +1,5 @@
 //! Kendryte K210 peripherals.
+#![cfg(feature = "dev-k210")]
 //!
 //! The blocks of the K210 — a dual-core RV64GC SoC from Canaan, the chip
 //! under the Sipeed Maix modules, the M5StickV and the other boards Krux runs
@@ -42,7 +43,6 @@
 //!
 //! No emulator source of any licence was consulted (`ROADMAP.md` §1).
 
-#![cfg(feature = "dev-k210")]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
