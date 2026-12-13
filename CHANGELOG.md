@@ -10,6 +10,17 @@ rsemu 0.0.29. For the history of this code before 0.1.0, see
 [rsemu's changelog](https://github.com/rsemu/rsemu/blob/master/CHANGELOG.md).
 
 ## [Unreleased]
+## [0.2.3](https://github.com/rsemu/rsemu-dev-k210/compare/v0.2.2...v0.2.3) - 2026-12-13
+
+### Other
+
+- build sibling crates only for components that need them
+- publish releases using crates.io trusted publishing
+- link optional devices from reduced feature builds
+- import split crates directly in K210
+- align contributor guidance with the split repositories
+- show a runnable catalog example and the local checkout layout
+- link clock changes to the core scheduler guide
 ## [0.2.2](https://github.com/rsemu/rsemu-dev-k210/compare/v0.2.1...v0.2.2) - 2026-12-13
 
 ### Added
