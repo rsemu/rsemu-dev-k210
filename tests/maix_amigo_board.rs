@@ -13,12 +13,13 @@
 
 mod common;
 
-use crate::common::host::display::panel::capture;
-use crate::common::host::display::{PixelFormat, Scanout, Surface};
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::host::display::{PixelFormat, Scanout, Surface};
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
+use rsemu_dev_display::lcd::panel_display::capture;
 
 const FPIOA: u64 = 0x502b_0000;
 /// `io[n].pad_di`: the level on the pad.
@@ -57,14 +58,14 @@ const LCD_CS: u64 = 3;
 
 const I2C0: u64 = 0x5028_0000;
 
-fn board() -> (Machine, crate::common::machine::BuildOptions) {
+fn board() -> (Machine, rsemu_core::machine::BuildOptions) {
     let entry = catalog::machine("maix-amigo").expect("this build ships the board");
     let mut options = catalog::build_options().unwrap();
     options.realize.media.insert("firmware", Vec::new());
     options.realize.media.insert("flash", Vec::new());
     capture::install(&mut options).unwrap();
     let registry = catalog::registry().unwrap();
-    let m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("maix-amigo does not realize: {e}"));
     (m, options)
 }

@@ -1,6 +1,6 @@
     use super::*;
-    use crate::core::sync::{AtomicU32, Ordering};
-    use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+    use rsemu_core::sync::{AtomicU32, Ordering};
+    use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
     const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
     const TWO_BLOCK_MESSAGE: &[u8] = b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
@@ -154,7 +154,7 @@
             );
         }
         let restored = Sha256::default();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = *saved.regs.state.lock();
         assert_eq!(before, *restored.regs.state.lock());
         for chunk in data[76..].chunks(4) {

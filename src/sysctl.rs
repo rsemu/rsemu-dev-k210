@@ -143,20 +143,20 @@ use alloc::sync::{Arc, Weak};
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::clock::{ClockControl, DomainId, Rational};
-use crate::core::device::{
+use rsemu_core::clock::{ClockControl, DomainId, Rational};
+use rsemu_core::device::{
     Device, DeviceClass, Export, ExportId, MachineReset, PropertySpec, RealizeCtx, ResetKind,
     SinkPin,
 };
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::dev::k210::fpioa::{read_lanes, write_lanes};
-use crate::machine::Instance;
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
+use crate::fpioa::{read_lanes, write_lanes};
+use rsemu_core::machine::Instance;
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
 
 const CLASS_NAME: &str = "k210.sysctl";
 const STATE_VERSION: u32 = 1;
@@ -945,7 +945,7 @@ impl Device for Sysctl {
 }
 
 impl Instance for Sysctl {
-    fn bind(&self, ctx: &crate::machine::BindCtx<'_>) -> Result<()> {
+    fn bind(&self, ctx: &rsemu_core::machine::BindCtx<'_>) -> Result<()> {
         let mut resolved = Vec::with_capacity(self.regs.named.len());
         for (output, name) in &self.regs.named {
             let domain = ctx.peer(name)?.domain().ok_or_else(|| Error::Config {
@@ -1016,7 +1016,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1025,7 +1025,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Sysctl::new(props)?)))
 }
 

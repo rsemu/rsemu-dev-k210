@@ -1,6 +1,6 @@
     use super::testkit::*;
     use super::*;
-    use crate::core::sync::AtomicU32;
+    use rsemu_core::sync::AtomicU32;
 
     #[test]
     fn reset_values_and_read_back() {
@@ -140,7 +140,7 @@
         saved.fabric.drive(Function::gpiohs(5), true, true);
         saved.fabric.drive(Function::UART1_TX, true, false);
         let restored = Fpioa::default();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = *saved.fabric.state.lock();
         assert_eq!(before, *restored.fabric.state.lock());
         assert!(restored.fabric.pad(9));

@@ -1,6 +1,6 @@
     use super::*;
-    use crate::dev::k210::fpioa::Fpioa;
-    use crate::dev::k210::fpioa::testkit::{
+    use crate::fpioa::Fpioa;
+    use crate::fpioa::testkit::{
         drive_into, probe, read, read_debug, set_gpio_function, write,
     };
 
@@ -126,7 +126,7 @@
         set_bit(&saved, OUTPUT_VAL, 1, true);
         set_bit(&saved, OUTPUT_VAL, 1, false);
         let restored = Gpiohs::default();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let a = *saved.regs.state.lock();
         let b = *restored.regs.state.lock();
         assert_eq!(a.regs, b.regs);

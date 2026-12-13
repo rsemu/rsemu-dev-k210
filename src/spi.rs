@@ -2,7 +2,7 @@
 //!
 //! Three instances of one DesignWare block at `0x5200_0000`, `0x5300_0000`
 //! and `0x5400_0000` (SDK `platform.h`), each the master of a named
-//! [`crate::bus::spi`] bus. SPI3 is the one the boot flash hangs off; SPI0
+//! [`rsemu_bus::spi`] bus. SPI3 is the one the boot flash hangs off; SPI0
 //! drives the LCD on the Maix boards in octal mode; SPI1 is usually the SD
 //! card. (SPI2 is the slave controller and is not this class.)
 //!
@@ -135,7 +135,7 @@
 //! made after a frame started (in guest time) comes after that byte, and one
 //! made before it comes before, which is the panel's view on the silicon.
 //! (The panel's `dc` pin needs no catch-up through
-//! [`SpiUpstream`](crate::bus::spi::SpiUpstream): that seam is for wired
+//! [`SpiUpstream`](rsemu_bus::spi::SpiUpstream): that seam is for wired
 //! links, which deliver frames late; this link delivers every frame at its
 //! instant.)
 //!
@@ -212,18 +212,18 @@ use alloc::vec;
 use alloc::vec::Vec;
 use ::core::fmt;
 
-use crate::bus::spi::{ChipSelect, Lines, SpiBus, buses};
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{LazyHandle, LazyLink};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::device::SinkPin;
-use crate::core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::machine::realize::Instance;
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_bus::spi::{ChipSelect, Lines, SpiBus, buses};
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{LazyHandle, LazyLink};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::device::SinkPin;
+use rsemu_core::sync::{AtomicBool, AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink, WireSource};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "k210.spi";
@@ -1588,7 +1588,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1597,7 +1597,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Spi::new(props)?)))
 }
 
@@ -1625,9 +1625,9 @@ pub fn schemas() -> Vec<ClassSchema> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::bus::spi::{BitOrder, Format, Mode, SpiSlave};
-    use crate::core::sync::AtomicBool;
-    use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+    use rsemu_bus::spi::{BitOrder, Format, Mode, SpiSlave};
+    use rsemu_core::sync::AtomicBool;
+    use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
     pub(crate) const TMOD_TX: u32 = 1;
 
@@ -2002,7 +2002,7 @@ pub(crate) mod tests {
     #[test]
     #[cfg(feature = "dev-flash-spinor")]
     fn a_quad_read_of_a_spinor_lands_on_the_data() {
-        use crate::dev::flash::spinor::SpiNor;
+        use rsemu_dev_storage::flash::spinor::SpiNor;
 
         // `spi_init(3, MODE_0, SPI_FF_QUAD, 8)`, then
         // `spi_init_non_standard(3, 8, 24, 8, SPI_AITM_STANDARD)` and

@@ -2,8 +2,8 @@
 //! sources 8–10): Synopsys `DW_apb_i2c`.
 //!
 //! The same IP as the RP2350's I2C, so this class is the shared controller
-//! (`dev::dw_apb_i2c`) in the K210's configuration, on a named
-//! [`crate::bus::i2c`] bus — no atomic-alias interposer, no pins (the
+//! (`rsemu_dev_platform::dw_apb_i2c`) in the K210's configuration, on a named
+//! [`rsemu_bus::i2c`] bus — no atomic-alias interposer, no pins (the
 //! FPIOA's routing of SCL and SDA is not modelled: the controller is always
 //! connected to its bus), no reset line. How the controller behaves —
 //! the command FIFO, timed transactions, transmit aborts, the interrupt and
@@ -66,19 +66,19 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::bus::i2c::{I2cBus, buses};
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::LazyHandle;
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter};
-use crate::core::sync::Ordering;
-use crate::core::value::{Endian, Width};
-use crate::core::wire::WireSource;
-use crate::dev::dw_apb_i2c::{Config, Engine};
-use crate::machine::Instance;
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_bus::i2c::{I2cBus, buses};
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::LazyHandle;
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter};
+use rsemu_core::sync::Ordering;
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::WireSource;
+use rsemu_dev_platform::dw_apb_i2c::{Config, Engine};
+use rsemu_core::machine::Instance;
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "k210.i2c";
@@ -278,7 +278,7 @@ impl Instance for I2c {}
 /// # Errors
 ///
 /// If something already claimed one of the names.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -287,7 +287,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If one of the classes is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(I2c::new(props)?)))
 }
 

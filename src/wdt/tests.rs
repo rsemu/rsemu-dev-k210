@@ -1,8 +1,8 @@
     use super::super::timer::probe::watch;
     use super::*;
-    use crate::core::device::Deferred;
-    use crate::core::hosts::HostObjects;
-    use crate::core::space::RequesterId;
+    use rsemu_core::device::Deferred;
+    use rsemu_core::hosts::HostObjects;
+    use rsemu_core::space::RequesterId;
 
     fn read(dev: &Wdt, offset: u64) -> u32 {
         let mut b = [0u8; 4];
@@ -161,7 +161,7 @@
         run(&saved, 1000);
         let restored = Wdt::default();
         let (_w, irq) = watch(&restored, IRQ_PIN);
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = *saved.regs.state.lock();
         assert_eq!(before, *restored.regs.state.lock());
         assert_ne!(before, State::RESET);
@@ -178,7 +178,7 @@
 
     #[test]
     fn the_class_is_registrable_and_agrees_with_its_schema() {
-        let mut reg = crate::core::Registry::new();
+        let mut reg = rsemu_core::Registry::new();
         register(&mut reg).unwrap();
         let dev = reg.create(CLASS_NAME, &Props::new()).unwrap();
         assert!(dev.is_lazy());

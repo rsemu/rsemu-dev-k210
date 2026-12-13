@@ -232,7 +232,7 @@
 
         let restored = Rtc::with_start(0);
         let (_w, irq) = watch(&restored, IRQ_PIN);
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = *saved.regs.state.lock();
         assert_eq!(before, *restored.regs.state.lock());
         assert_eq!(
@@ -260,7 +260,7 @@
 
     #[test]
     fn the_class_is_registrable_and_agrees_with_its_schema() {
-        let mut reg = crate::core::Registry::new();
+        let mut reg = rsemu_core::Registry::new();
         register(&mut reg).unwrap();
         let dev = reg.create(CLASS_NAME, &Props::new()).unwrap();
         assert!(dev.is_lazy());

@@ -125,7 +125,7 @@
         assert_eq!(saved.regs.state.lock().clone(), before);
 
         let restored = Otp::with_serial(SERIAL);
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         assert_eq!(restored.regs.state.lock().clone(), before);
         Device::reset(&saved, ResetKind::Cold);
         assert_eq!(saved.regs.state.lock().clone(), State::power_on());

@@ -78,7 +78,7 @@
 //! Another device can supply the pixels. A sensor model implements
 //! [`FrameSource`] and plugs itself into the [`SensorPort`] named by this
 //! block's `sensor` property (default `"dvp"`), through [`sensors`] — the
-//! same named-rendezvous pattern as [`crate::bus::i2c::buses`]. With nothing
+//! same named-rendezvous pattern as [`rsemu_bus::i2c::buses`]. With nothing
 //! plugged in, the frame is a **built-in test pattern**: eight vertical
 //! colour bars (white, yellow, cyan, green, magenta, red, blue, black) at
 //! the configured size, encoded in the configured format, so it goes
@@ -99,7 +99,7 @@
 //! # SCCB
 //!
 //! The SCCB master drives the I²C bus named by `sccb` (default `"sccb"`,
-//! [`crate::bus::i2c`]), so a sensor's register file attached there answers
+//! [`rsemu_bus::i2c`]), so a sensor's register file attached there answers
 //! `dvp_sccb_send_data` and `dvp_sccb_receive_data`. Writing
 //! `SCCB_EN | SCCB_EN_WE` to `sts` runs one transaction:
 //!
@@ -117,7 +117,7 @@
 //! not anybody answers; a read nobody answers returns 0xff, the idle bus.
 //! The bus traffic happens at the write; `SCCB_EN` then reads 1 for as long
 //! as the bits would take at the SCL counts in `sccb_cfg` (low + high ticks
-//! per bit, START, nine bits per byte and STOP as [`crate::bus::i2c`]
+//! per bit, START, nine bits per byte and STOP as [`rsemu_bus::i2c`]
 //! prices them), and the SDK's polling loop waits that long.
 //!
 //! # Not modelled
@@ -143,22 +143,22 @@ use alloc::vec;
 use alloc::vec::Vec;
 use ::core::fmt;
 
-use crate::bus::i2c::{
+use rsemu_bus::i2c::{
     Ack, Address, BYTE_HALF_PERIODS, Direction, I2cBus, START_HALF_PERIODS, STOP_HALF_PERIODS,
     buses,
 };
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{LazyHandle, LazyLink};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{LazyHandle, LazyLink};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, Region, RegionRef, RequesterId,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{Level, WireSource};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{Level, WireSource};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
 
 const CLASS_NAME: &str = "k210.dvp";
 const STATE_VERSION: u32 = 1;
@@ -264,7 +264,7 @@ pub trait FrameSource: Send + Sync + fmt::Debug {
 /// port nothing is plugged into gives the test pattern, as no `camera` does.
 #[cfg(feature = "dev-camera")]
 #[derive(Debug)]
-struct CameraPort(Arc<crate::dev::camera::dvp::DvpPort>);
+struct CameraPort(Arc<rsemu_dev_periph::camera::dvp::DvpPort>);
 
 #[cfg(feature = "dev-camera")]
 impl FrameSource for CameraPort {
@@ -340,9 +340,9 @@ pub mod sensors {
     use super::SensorPort;
     use alloc::sync::Arc;
 
-    use crate::core::error::Result;
-    use crate::core::hosts::{HostKind, HostObjects};
-    use crate::core::props::Props;
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{HostKind, HostObjects};
+    use rsemu_core::props::Props;
 
     /// The kind a sensor port is filed under in a build's [`HostObjects`].
     pub const KIND: HostKind = HostKind::rendezvous("dvp-sensor");
@@ -951,7 +951,7 @@ impl Dvp {
         let sensor = sensors::attach(props, sensor)?;
         if let Some(camera) = camera {
             #[cfg(feature = "dev-camera")]
-            sensor.plug(Arc::new(CameraPort(crate::dev::camera::dvp::attach(
+            sensor.plug(Arc::new(CameraPort(rsemu_dev_periph::camera::dvp::attach(
                 props, camera,
             )?)));
             #[cfg(not(feature = "dev-camera"))]
@@ -1169,7 +1169,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -1178,7 +1178,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Dvp::new(props)?)))
 }
 

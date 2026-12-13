@@ -1,6 +1,6 @@
     use super::*;
-    use crate::core::space::RamStore;
-    use crate::core::value::Width;
+    use rsemu_core::space::RamStore;
+    use rsemu_core::value::Width;
 
     /// A flash on cs 0 of `bus` answering `03h` reads out of `contents`.
     #[derive(Debug)]
@@ -9,9 +9,9 @@
         state: Mutex<(u32, u32)>,
     }
 
-    impl crate::bus::spi::SpiSlave for Nor {
-        fn format(&self) -> crate::bus::spi::Format {
-            crate::bus::spi::Format::DEFAULT
+    impl rsemu_bus::spi::SpiSlave for Nor {
+        fn format(&self) -> rsemu_bus::spi::Format {
+            rsemu_bus::spi::Format::DEFAULT
         }
         fn select(&self, selected: bool) {
             if selected {
@@ -121,8 +121,8 @@
     #[cfg(feature = "cpu-riscv")]
     #[test]
     fn the_rom_program_disassembles_as_documented() {
-        use crate::cpu::riscv::disasm;
-        use crate::cpu::riscv::isa::Xlen;
+        use rsemu_cpu_riscv::disasm;
+        use rsemu_cpu_riscv::isa::Xlen;
 
         let listing = |base: u64, words: &[u32]| -> Vec<String> {
             (0..words.len())

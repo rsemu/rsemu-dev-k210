@@ -6,12 +6,12 @@
 
 mod common;
 
-use crate::common::host::display::Scanout;
-use crate::common::host::display::panel::capture;
-use crate::common::machine::catalog;
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::host::display::Scanout;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
+use rsemu_dev_display::lcd::panel_display::capture;
 
 const FPIOA: u64 = 0x502b_0000;
 /// `io[n].pad_di`: the level on the pad.
@@ -27,7 +27,7 @@ fn the_buttons_reach_io36_and_io37_and_the_panel_is_the_sticks() {
     options.realize.media.insert("flash", Vec::new());
     capture::install(&mut options).unwrap();
     let registry = catalog::registry().unwrap();
-    let mut m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("m5stickv does not realize: {e}"));
     let picture = capture::take(&options.realize.hosts).expect("the board has a panel");
     let info = picture.info();
@@ -36,7 +36,7 @@ fn the_buttons_reach_io36_and_io37_and_the_panel_is_the_sticks() {
     let keys = rsemu_dev_periph::keypad::keys::get(&options.realize.hosts, "keypad")
         .unwrap()
         .expect("the buttons");
-    let pad = |m: &crate::common::machine::Machine, n: u64| {
+    let pad = |m: &rsemu_core::machine::Machine, n: u64| {
         m.space("mem")
             .unwrap()
             .read(FPIOA + 4 * n, Width::U32, MemAttrs::DEBUG)
@@ -68,9 +68,8 @@ fn the_axp192_answers_on_i2c0_at_0x34() {
     options.realize.media.insert("firmware", Vec::new());
     options.realize.media.insert("flash", Vec::new());
     let registry = catalog::registry().unwrap();
-    let mut m =
-        crate::common::machine::build(entry.name, entry.source, &registry, &options).unwrap();
-    let w = |m: &crate::common::machine::Machine, off: u64, v: u64| {
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options).unwrap();
+    let w = |m: &rsemu_core::machine::Machine, off: u64, v: u64| {
         m.space("mem")
             .unwrap()
             .write(I2C0 + off, Width::U32, v, MemAttrs::DEFAULT)
@@ -83,7 +82,7 @@ fn the_axp192_answers_on_i2c0_at_0x34() {
     w(&m, 0x10, 0x12); // DATA_CMD: the register
     w(&m, 0x10, 0x100 | 0x200); // a read, then STOP
     m.run_for(GlobalTime::from_nanos(2_000_000)).unwrap();
-    let r = |m: &crate::common::machine::Machine, off: u64| {
+    let r = |m: &rsemu_core::machine::Machine, off: u64| {
         m.space("mem")
             .unwrap()
             .read(I2C0 + off, Width::U32, MemAttrs::DEBUG)

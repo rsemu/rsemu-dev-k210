@@ -16,9 +16,10 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::host::chardev::ports;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 
@@ -209,7 +210,7 @@ const SPTBR: u32 = 0x180;
 const MSTATUS: u32 = 0x300;
 const MUCOUNTEREN: u32 = 0x320;
 
-fn board(slot: &str, image: Vec<u8>) -> (Machine, crate::common::machine::BuildOptions) {
+fn board(slot: &str, image: Vec<u8>) -> (Machine, rsemu_core::machine::BuildOptions) {
     board_with(&[], slot, image)
 }
 
@@ -217,7 +218,7 @@ fn board_with(
     params: &[(&str, &str)],
     slot: &str,
     image: Vec<u8>,
-) -> (Machine, crate::common::machine::BuildOptions) {
+) -> (Machine, rsemu_core::machine::BuildOptions) {
     let entry = catalog::machine("k210").expect("this build ships the board");
     let mut options = catalog::build_options().expect("the catalog agrees with itself");
     // Both slots bound, the one not under test empty, as the CLI binds it.
@@ -231,7 +232,7 @@ fn board_with(
             .push((String::from(*name), String::from(*value)));
     }
     let registry = catalog::registry().expect("a registry");
-    let machine = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let machine = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("k210 does not realize: {e}"));
     (machine, options)
 }
@@ -439,7 +440,7 @@ fn bound_alone(machine: &str, media: &[(&str, Vec<u8>)]) -> String {
         options.realize.media.insert(*slot, image.clone());
     }
     let registry = catalog::registry().expect("a registry");
-    let mut m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("{machine} does not realize: {e}"));
     let console = ports::open(&options.realize.hosts, "console").unwrap();
     run(&mut m, 3000);
@@ -617,8 +618,8 @@ fn lcd_command(m: &mut Machine, byte: u8, args: &[u8]) {
 
 #[test]
 fn spi0_paints_the_panel_with_d_cx_from_a_gpiohs_pin() {
-    use crate::common::host::display::panel::capture;
-    use crate::common::host::display::{PixelFormat, Scanout, Surface};
+    use rsemu_core::host::display::{PixelFormat, Scanout, Surface};
+    use rsemu_dev_display::lcd::panel_display::capture;
 
     let entry = catalog::machine("k210").unwrap();
     let mut options = catalog::build_options().unwrap();
@@ -626,7 +627,7 @@ fn spi0_paints_the_panel_with_d_cx_from_a_gpiohs_pin() {
     options.realize.media.insert("flash", Vec::new());
     capture::install(&mut options).expect("the interception installs");
     let registry = catalog::registry().unwrap();
-    let m = crate::common::machine::build(entry.name, entry.source, &registry, &options).unwrap();
+    let m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options).unwrap();
     let picture = capture::take(&options.realize.hosts).expect("the board has a panel");
 
     // What the SDK's LCD driver does: IO38 to GPIOHS2 as D/CX, IO37 (RESX)
@@ -881,8 +882,7 @@ fn a_quad_eeprom_read_under_dma_keeps_pace_with_spi3() {
         .insert("firmware", eeprom_dma_program(AT, FRAMES, DST));
     options.realize.media.insert("flash", flash.clone());
     let registry = catalog::registry().unwrap();
-    let mut m =
-        crate::common::machine::build(entry.name, entry.source, &registry, &options).unwrap();
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options).unwrap();
     for _ in 0..100 {
         run(&mut m, 1000);
         if peek(&m, MAILBOX + 16, Width::U64) == 1 {
@@ -962,8 +962,7 @@ fn spi3_reads_the_flash_as_memory_through_xip() {
     options.realize.media.insert("firmware", xip_program());
     options.realize.media.insert("flash", flash.clone());
     let registry = catalog::registry().unwrap();
-    let mut m =
-        crate::common::machine::build(entry.name, entry.source, &registry, &options).unwrap();
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options).unwrap();
     run(&mut m, 1000);
     assert_eq!(
         peek(&m, MAILBOX + 40, Width::U64),
@@ -1014,7 +1013,7 @@ fn board_with_harts(
         kept.push(&hart);
         Ok(hart)
     });
-    let mut options = crate::common::machine::BuildOptions::new()
+    let mut options = rsemu_core::machine::BuildOptions::new()
         .with_classes(catalog::classes())
         .with_bindings(bindings)
         .with_includes(catalog::includes());
@@ -1026,7 +1025,7 @@ fn board_with_harts(
     ));
     let entry = catalog::machine("k210").expect("this build ships the board");
     let registry = catalog::registry().expect("a registry");
-    let machine = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let machine = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("k210 does not realize: {e}"));
     let harts = harts.all();
     assert_eq!(harts.len(), 2);
@@ -1062,7 +1061,7 @@ fn flag_wait_program() -> Vec<u8> {
 
 #[test]
 fn an_idle_loop_is_skipped_and_the_board_is_where_running_it_leaves_it() {
-    // `core::idle` on the K210's harts: the same board, the same program,
+    // `rsemu_core::idle` on the K210's harts: the same board, the same program,
     // with idle skipping off and on, in step a slice of guest time at a time
     // — slices that fall inside the harts' 300-cycle turns as well as on
     // them — and the whole machine's state hash equal after every one.

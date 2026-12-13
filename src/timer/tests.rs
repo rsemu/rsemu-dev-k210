@@ -205,7 +205,7 @@
 
         let restored = Timer::default();
         let (_w, irq1) = watch(&restored, "irq1");
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = *saved.regs.state.lock();
         assert_eq!(before, *restored.regs.state.lock());
         assert_ne!(before, State::RESET);
@@ -234,15 +234,15 @@
 
     #[test]
     fn the_class_is_registrable_and_agrees_with_its_schema() {
-        let mut reg = crate::core::Registry::new();
+        let mut reg = rsemu_core::Registry::new();
         register(&mut reg).unwrap();
         let dev = reg.create(CLASS_NAME, &Props::new()).unwrap();
         assert!(dev.is_lazy());
         assert!(dev.region("").is_some());
         let schema = &schemas()[0];
         assert_eq!(schema.port_named("irq1").map(|p| p.dir), Some(PortDir::Out));
-        let ids = crate::core::wire::WireIdAllocator::new();
-        let wire = crate::core::wire::Wire::builder()
+        let ids = rsemu_core::wire::WireIdAllocator::new();
+        let wire = rsemu_core::wire::Wire::builder()
             .source(ids.alloc())
             .build_shared();
         assert!(

@@ -1,7 +1,7 @@
     use super::*;
-    use crate::core::sync::AtomicU32;
-    use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
-    use crate::host::chardev::CharPort;
+    use rsemu_core::sync::AtomicU32;
+    use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+    use rsemu_core::host::chardev::CharPort;
 
     fn wired() -> (Uarths, Arc<CharPort>) {
         let port = Arc::new(CharPort::new());
@@ -194,7 +194,7 @@
         port.feed(b"q");
         tick(&saved, 30);
         let (restored, other) = wired();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = saved.shared.state.lock().clone();
         assert_eq!(before, *restored.shared.state.lock());
         tick(&restored, 70);

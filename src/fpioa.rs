@@ -87,16 +87,16 @@ use alloc::sync::{Arc, Weak};
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, ExportId, RealizeCtx, ResetKind, SinkPin};
-use crate::core::device::Export;
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::Props;
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{Drive, FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::machine::Instance;
-use crate::machine::validate::{ClassSchema, PortDir};
+use rsemu_core::device::{Device, DeviceClass, ExportId, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::device::Export;
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::Props;
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{Drive, FanIn, Level, Resolve, WireId, WireSink, WireSource};
+use rsemu_core::machine::Instance;
+use rsemu_core::machine::validate::{ClassSchema, PortDir};
 
 const CLASS_NAME: &str = "k210.fpioa";
 const STATE_VERSION: u32 = 1;
@@ -865,7 +865,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -874,7 +874,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Fpioa::new(props)?)))
 }
 
@@ -893,8 +893,8 @@ pub fn schemas() -> Vec<ClassSchema> {
 #[cfg(test)]
 pub(crate) mod testkit {
     use super::*;
-    use crate::core::sync::AtomicU32;
-    use crate::core::wire::{Wire, WireIdAllocator};
+    use rsemu_core::sync::AtomicU32;
+    use rsemu_core::wire::{Wire, WireIdAllocator};
 
     /// Remembers the last level it was told and counts rising edges.
     #[derive(Debug, Default)]

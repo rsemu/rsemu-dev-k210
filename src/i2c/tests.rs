@@ -1,7 +1,7 @@
     use super::*;
-    use crate::bus::i2c::{Ack, Address, Direction, I2cSlave};
-    use crate::core::sync::{AtomicU32, LockRank, Mutex};
-    use crate::core::wire::{Level, Wire, WireId, WireIdAllocator, WireSink};
+    use rsemu_bus::i2c::{Ack, Address, Direction, I2cSlave};
+    use rsemu_core::sync::{AtomicU32, LockRank, Mutex};
+    use rsemu_core::wire::{Level, Wire, WireId, WireIdAllocator, WireSink};
 
     const CON: u64 = 0x00;
     const TAR: u64 = 0x04;
@@ -319,7 +319,7 @@
         tick(&saved, 15 * SCL);
         let _ = target.take();
         let (restored, other) = board();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = saved.engine.state.lock().clone();
         assert_eq!(before, *restored.engine.state.lock());
         wait_idle(&restored);

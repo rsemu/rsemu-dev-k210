@@ -279,8 +279,8 @@
 
     #[test]
     fn req_asks_for_a_burst_of_output() {
-        use crate::core::sync::{AtomicU32, Ordering};
-        use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+        use rsemu_core::sync::{AtomicU32, Ordering};
+        use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
         #[derive(Debug, Default)]
         struct Probe(AtomicU32);
@@ -340,7 +340,7 @@
         // it: no key loaded, so a key length of zero.
         let saved = Aes::default();
         let restored = Aes::default();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
     }
 
     #[test]
@@ -367,7 +367,7 @@
         }
         read(&saved, OUT_DATA);
         let restored = Aes::default();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = saved.regs.state.lock().clone();
         assert_eq!(before, restored.regs.state.lock().clone());
         for chunk in pt[20..].chunks(4) {

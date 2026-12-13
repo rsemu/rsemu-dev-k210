@@ -5,7 +5,7 @@
 //! on — as separate device classes a `.machine` file places at the addresses
 //! the datasheet gives them. `machines/k210.machine` is that file. The two
 //! processors are `cpu.riscv` with `part = "k210"`, and the CLINT and PLIC are
-//! [`crate::dev::riscv`]'s.
+//! [`rsemu_dev_platform::riscv`]'s.
 //!
 //! | Module | Class | Covers |
 //! | --- | --- | --- |
@@ -50,47 +50,10 @@ extern crate alloc;
 /// Package version of this crate, for recording the build alongside a snapshot.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
-// moved out of the rsemu monolith and still names `crate::core::…`,
-// `crate::dev::…` and so on; these resolve those paths to the crates that
-// hold them now. Transitional: the paths can be rewritten to the direct form
-// at leisure.
-#[allow(unused_imports)]
-use rsemu_bus as bus;
-#[allow(unused_imports)]
-use rsemu_core as core;
-#[allow(unused_imports)]
-use rsemu_core::host;
-#[allow(unused_imports)]
-use rsemu_core::machine;
-#[allow(unused_imports)]
-pub(crate) mod cpu {
-    #[cfg(feature = "rsemu-cpu-riscv")]
-    pub(crate) use rsemu_cpu_riscv as riscv;
-}
-#[allow(unused_imports)]
-pub(crate) mod dev {
-    pub(crate) use crate as k210;
-    pub(crate) use rsemu_core::dev::*;
-    pub(crate) use rsemu_core::dt::fdt;
-    #[cfg(feature = "rsemu-dev-display")]
-    pub(crate) use rsemu_dev_display as display;
-    #[cfg(feature = "rsemu-dev-display")]
-    pub(crate) use rsemu_dev_display::*;
-    pub(crate) use rsemu_dev_periph as periph;
-    pub(crate) use rsemu_dev_periph::*;
-    pub(crate) use rsemu_dev_platform as platform;
-    pub(crate) use rsemu_dev_platform::*;
-    #[cfg(feature = "rsemu-dev-storage")]
-    pub(crate) use rsemu_dev_storage as storage;
-    #[cfg(feature = "rsemu-dev-storage")]
-    pub(crate) use rsemu_dev_storage::*;
-}
-
 use alloc::vec::Vec;
 
-use crate::core::error::Result;
-use crate::machine::validate::ClassSchema;
+use rsemu_core::error::Result;
+use rsemu_core::machine::validate::ClassSchema;
 
 /// Declare the class modules and the three aggregators over them. One name
 /// per line, so that two changes adding a block each touch different lines.
@@ -103,7 +66,7 @@ macro_rules! classes {
         /// # Errors
         ///
         /// If something already claimed one of the names.
-        pub fn register_classes(registry: &mut crate::core::Registry) -> Result<()> {
+        pub fn register_classes(registry: &mut rsemu_core::Registry) -> Result<()> {
             $($module::register(registry)?;)*
             Ok(())
         }
@@ -113,7 +76,7 @@ macro_rules! classes {
         /// # Errors
         ///
         /// If one of the classes is already bound.
-        pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+        pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
             $($module::bind(bindings)?;)*
             Ok(())
         }
@@ -155,10 +118,10 @@ classes! {
 /// `restored`. The caller then compares the two.
 #[cfg(test)]
 pub(crate) fn round_trip(
-    saved: &dyn crate::core::device::Device,
-    restored: &dyn crate::core::device::Device,
+    saved: &dyn rsemu_core::device::Device,
+    restored: &dyn rsemu_core::device::Device,
 ) {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
     let class = saved.class();
     let mut shape = MachineShape::new();
@@ -180,14 +143,14 @@ pub(crate) fn round_trip(
 pub mod machines;
 
 /// Register the K210 family with a
-/// [`Catalog`](crate::machine::Catalog), under the family key `dev-k210`: its
+/// [`Catalog`](rsemu_core::machine::Catalog), under the family key `dev-k210`: its
 /// classes, bindings, schemas and snapshot migrations (`docs/split/design.md`
 /// §2.1). A second call is a no-op.
 ///
 /// # Errors
 ///
 /// If another family already claimed one of the classes or migration steps.
-pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
+pub fn register(c: &mut rsemu_core::machine::Catalog) -> rsemu_core::Result<()> {
     c.versioned_family("dev-k210", crate::VERSION, |c| {
         c.add_classes(register_classes, bind, schemas())?;
         machines::register(c)?;

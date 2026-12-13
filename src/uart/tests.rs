@@ -1,7 +1,7 @@
     use super::*;
-    use crate::core::sync::AtomicU32;
-    use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
-    use crate::host::chardev::CharPort;
+    use rsemu_core::sync::AtomicU32;
+    use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+    use rsemu_core::host::chardev::CharPort;
 
     const RBR: u64 = 0x00;
     const IER: u64 = 0x04;
@@ -254,7 +254,7 @@
         port.feed(b"q");
         tick(&saved, 100);
         let (restored, other) = wired();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = saved.shared.line.lock().clone();
         assert_eq!(before, *restored.shared.line.lock());
         assert_eq!(saved.shared.chip.levels(), restored.shared.chip.levels());

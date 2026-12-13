@@ -39,7 +39,7 @@ mod common;
 
 use std::path::Path;
 
-use crate::common::machine::catalog;
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::host::chardev::ports;
 
@@ -157,7 +157,7 @@ fn kboot_starts_maixpy_which_formats_spiffs_over_dma() {
         .media
         .insert("flash", flash(Path::new(&dir)));
     let registry = catalog::registry().expect("a registry");
-    let mut m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("k210 does not realize: {e}"));
     let console = ports::open(&options.realize.hosts, "console").expect("UARTHS opened it");
     let mut out = String::new();
@@ -186,8 +186,8 @@ fn kboot_starts_maixpy_which_formats_spiffs_over_dma() {
 
 /// A pixel of the M5StickV's glass, as the panel shows it now.
 #[cfg(feature = "machine-m5stickv")]
-fn pixel(picture: &dyn crate::common::host::display::Scanout, x: u32, y: u32) -> [u8; 3] {
-    use crate::common::host::display::{PixelFormat, Surface};
+fn pixel(picture: &dyn rsemu_core::host::display::Scanout, x: u32, y: u32) -> [u8; 3] {
+    use rsemu_core::host::display::{PixelFormat, Surface};
     let mut surface = Surface::new(PixelFormat::RGB888, 135, 240);
     picture.capture(&mut surface);
     surface.get(x, y).expect("on the glass")
@@ -196,7 +196,7 @@ fn pixel(picture: &dyn crate::common::host::display::Scanout, x: u32, y: u32) ->
 #[cfg(feature = "machine-m5stickv")]
 #[test]
 fn krux_reaches_its_home_menu_on_an_m5stickv_and_scans_a_qr_code() {
-    use crate::common::host::display::panel::capture;
+    use rsemu_dev_display::lcd::panel_display::capture;
 
     let Ok(dir) = std::env::var("RSEMU_K210_KRUX_KFPKG") else {
         eprintln!("RSEMU_K210_KRUX_KFPKG is not set; nothing to run");
@@ -211,7 +211,7 @@ fn krux_reaches_its_home_menu_on_an_m5stickv_and_scans_a_qr_code() {
         .insert("flash", flash(Path::new(&dir)));
     capture::install(&mut options).expect("the interception installs");
     let registry = catalog::registry().expect("a registry");
-    let mut m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("m5stickv does not realize: {e}"));
     let picture = capture::take(&options.realize.hosts).expect("the board has a panel");
     // What is in front of the lens: a red card, until the QR code.
@@ -225,11 +225,11 @@ fn krux_reaches_its_home_menu_on_an_m5stickv_and_scans_a_qr_code() {
     let keys = rsemu_dev_periph::keypad::keys::get(&options.realize.hosts, "keypad")
         .expect("a keypad port")
         .expect("the buttons are on it");
-    let run = |m: &mut crate::common::machine::Machine, ms: u64| {
+    let run = |m: &mut rsemu_core::machine::Machine, ms: u64| {
         m.run_for(GlobalTime::from_nanos(ms * 1_000_000))
             .expect("it runs");
     };
-    let tap = |m: &mut crate::common::machine::Machine, key: &str| {
+    let tap = |m: &mut rsemu_core::machine::Machine, key: &str| {
         assert!(keys.press(key, true), "{key}");
         run(m, 200);
         keys.press(key, false);
@@ -239,8 +239,8 @@ fn krux_reaches_its_home_menu_on_an_m5stickv_and_scans_a_qr_code() {
     const BLACK: [u8; 3] = [0; 3];
     // The menu rows, on a 135-pixel-wide glass: a selected row is a white
     // band across it, an unselected one black at its left edge.
-    let first = |p: &dyn crate::common::host::display::Scanout| pixel(p, 2, 75);
-    let second = |p: &dyn crate::common::host::display::Scanout| pixel(p, 2, 100);
+    let first = |p: &dyn rsemu_core::host::display::Scanout| pixel(p, 2, 75);
+    let second = |p: &dyn rsemu_core::host::display::Scanout| pixel(p, 2, 100);
 
     // Kboot, MaixPy, the PMU found, and Krux's disclaimer on the glass.
     run(&mut m, 9000);
@@ -248,8 +248,8 @@ fn krux_reaches_its_home_menu_on_an_m5stickv_and_scans_a_qr_code() {
     assert!(out.contains("* Starting at 0x80000000"), "{out}");
     assert!(!out.contains("PMU not found"), "{out}");
     assert!(!out.contains("Traceback"), "{out}");
-    let lit = |p: &dyn crate::common::host::display::Scanout| {
-        use crate::common::host::display::{PixelFormat, Surface};
+    let lit = |p: &dyn rsemu_core::host::display::Scanout| {
+        use rsemu_core::host::display::{PixelFormat, Surface};
         let mut surface = Surface::new(PixelFormat::RGB888, 135, 240);
         p.capture(&mut surface);
         (0..240)

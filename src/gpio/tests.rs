@@ -1,6 +1,6 @@
     use super::*;
-    use crate::dev::k210::fpioa::Fpioa;
-    use crate::dev::k210::fpioa::testkit::{
+    use crate::fpioa::Fpioa;
+    use crate::fpioa::testkit::{
         drive_into, probe, read, read_debug, set_gpio_function, write,
     };
 
@@ -113,7 +113,7 @@
         set_bit(&saved, DATA_OUTPUT, 5, true);
         outside.set(Level::High);
         let restored = Gpio::default();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let mut a = *saved.regs.state.lock();
         let b = *restored.regs.state.lock();
         a.presented = b.presented;

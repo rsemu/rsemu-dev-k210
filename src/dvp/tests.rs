@@ -1,8 +1,8 @@
     use super::*;
-    use crate::bus::i2c::I2cSlave;
-    use crate::core::space::RamStore;
-    use crate::core::sync::AtomicU32;
-    use crate::core::wire::{Wire, WireId, WireIdAllocator, WireSink};
+    use rsemu_bus::i2c::I2cSlave;
+    use rsemu_core::space::RamStore;
+    use rsemu_core::sync::AtomicU32;
+    use rsemu_core::wire::{Wire, WireId, WireIdAllocator, WireSink};
 
     const PERIOD: u64 = 8000;
     const RAM: u64 = 0x8000_0000;
@@ -167,7 +167,7 @@
     #[cfg(feature = "dev-camera")]
     #[test]
     fn a_camera_sensors_lines_are_the_bytes_on_the_bus() {
-        use crate::dev::camera::dvp::{CameraSensor, DvpFrame, DvpPort, DvpTiming};
+        use rsemu_dev_periph::camera::dvp::{CameraSensor, DvpFrame, DvpPort, DvpTiming};
 
         #[derive(Debug)]
         struct Card(Option<Arc<DvpFrame>>);
@@ -389,7 +389,7 @@
         advance(&saved, PERIOD + PERIOD / 2);
         write(&saved, STS, STS_DVP_EN | STS_DVP_EN_WE);
         let (restored, restored_space, restored_irq, _) = board();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = *saved.regs.state.lock();
         assert_eq!(before, *restored.regs.state.lock());
         assert_eq!(

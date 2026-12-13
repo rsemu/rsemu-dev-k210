@@ -1,9 +1,9 @@
     use super::*;
-    use crate::bus::spi::{ChipSelect, SpiBus};
-    use crate::core::space::RamStore;
-    use crate::core::wire::{Wire, WireIdAllocator};
-    use crate::dev::k210::spi::Spi;
-    use crate::dev::k210::spi::tests::{self as spi_tests, Event, Rec, TMOD_TX, watch};
+    use rsemu_bus::spi::{ChipSelect, SpiBus};
+    use rsemu_core::space::RamStore;
+    use rsemu_core::wire::{Wire, WireIdAllocator};
+    use crate::spi::Spi;
+    use crate::spi::tests::{self as spi_tests, Event, Rec, TMOD_TX, watch};
 
     const RAM: u64 = 0x8000_0000;
     const RAM_LEN: u64 = 0x1_0000;
@@ -362,7 +362,7 @@
             let rec = Rec::new(8);
             bus.attach(
                 ChipSelect(0),
-                Arc::clone(&rec) as Arc<dyn crate::bus::spi::SpiSlave>,
+                Arc::clone(&rec) as Arc<dyn rsemu_bus::spi::SpiSlave>,
             )
             .unwrap();
             let spi = Spi::with_bus(bus, index);
@@ -550,7 +550,7 @@
         let restored = Rig::new();
         restored.fill(RAM, &data);
         restored.fill(RAM + 0x400, &saved.bytes(RAM + 0x400, 256));
-        crate::dev::k210::round_trip(&saved.dmac, &restored.dmac);
+        crate::round_trip(&saved.dmac, &restored.dmac);
         let before = *saved.dmac.shared.state.lock();
         let after = *restored.dmac.shared.state.lock();
         assert_eq!(before, after, "identical state");

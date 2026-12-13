@@ -1,6 +1,6 @@
     use super::*;
-    use crate::core::clock::ClockForest;
-    use crate::dev::k210::fpioa::testkit::{drive_into, probe, read, read_debug, write};
+    use rsemu_core::clock::ClockForest;
+    use crate::fpioa::testkit::{drive_into, probe, read, read_debug, write};
 
     const MHZ: u64 = 1_000_000;
 
@@ -184,9 +184,9 @@
 
     #[test]
     fn soft_reset_pulses_reset_and_reports_itself() {
-        use crate::core::device::Deferred;
-        use crate::core::hosts::HostObjects;
-        use crate::core::space::RequesterId;
+        use rsemu_core::device::Deferred;
+        use rsemu_core::hosts::HostObjects;
+        use rsemu_core::space::RequesterId;
 
         let dev = Sysctl::default();
         let hosts = HostObjects::new();
@@ -247,7 +247,7 @@
         let (_w, req) = drive_into(&saved, "dma-req7");
         req.set(Level::High);
         let restored = Sysctl::default();
-        crate::dev::k210::round_trip(&saved, &restored);
+        crate::round_trip(&saved, &restored);
         let before = *saved.regs.state.lock();
         assert_eq!(before, *restored.regs.state.lock());
         assert_eq!(restored.hz(SysClock::CPU), Rational::integer(403 * MHZ));
