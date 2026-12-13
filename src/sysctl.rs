@@ -53,7 +53,7 @@
 //! ## Re-rating
 //!
 //! Like `rp.clocks`, the block **re-rates the machine's clock domains** as
-//! firmware moves the tree (`docs/techniques/clock-control.md`). A machine
+//! firmware moves the tree ([clock control](https://github.com/rsemu/rsemu-core/blob/master/docs/techniques/clock-control.md)). A machine
 //! file names a `clock` object for each output it wants driven —
 //! `clk-cpu`, `clk-apb0`, `clk-apb1`, `clk-apb2`, `clk-ai`, `clk-dvp`,
 //! `clk-spi0`, `clk-spi1`, `clk-spi3`, `clk-i2s0`–`2`, `clk-i2c0`–`2`,
