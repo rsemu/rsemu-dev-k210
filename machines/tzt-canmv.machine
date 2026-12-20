@@ -1,0 +1,40 @@
+# TZT CanMV K210. Pads from selfcustody/MaixPy f8e401ba
+# projects/maixpy_tzt/builtin_py/board.py (MIT/Apache-2.0).
+# Wiring adapted from wltemu machines/krux-tzt.machine
+# (MIT, Copyright (c) 2026 Karpelès Lab Inc.). [?] marks assumptions.
+#
+# Four buttons have pad assignments. The fifth [?] and the TF card are
+# omitted. The camera on SDA IO40 and SCL IO41 varies, here a GC2145 [?].
+# For a GC0328 unit, use -p camera-model=gc0328 -p camera-id=0x9d.
+
+include "k210-soc.machine"
+
+machine "tzt-canmv" extends "k210-soc" {
+  # SS3 on IO38, WR on IO36. Glass polarity inferred from initialization [?].
+  object lcd "sitronix.st77xx" {
+    variant = "st7789", interface = "i8080-8", bus = "spi0", cs = 3
+    width = 240, height = 320, glass = "normally-black"
+  }
+  wire fpioa.io37 -> lcd.dc
+  wire fpioa.io39 -> lcd.res
+
+  # I2C0 on SCL IO24 and SDA IO25.
+  object clk_touch "clock" { clock = xtal / 26 }
+  object touch "focaltech.ft6x06" {
+    bus = "i2c0", clock = clk_touch, width = 240, height = 320
+  }
+  wire touch.int -> fpioa.io22 { pull = "up" }
+
+  param camera-model = "gc2145"
+  param camera-id = 0x2145
+  object camera "camera.sensor" { model = camera-model, bus = "i2c2", chip-id = camera-id }
+  wire dvp.reset -> camera.resetb
+  wire dvp.pwdn -> camera.pwdn
+
+  object buttons "keypad.matrix" { rows = 1, cols = 4, layout = "A,B,C,X" }
+  wire gnd -> buttons.row0
+  wire buttons.col0 -> fpioa.io16 { pull = "up" }
+  wire buttons.col1 -> fpioa.io12 { pull = "up" }
+  wire buttons.col2 -> fpioa.io11 { pull = "up" }
+  wire buttons.col3 -> fpioa.io13 { pull = "up" }
+}

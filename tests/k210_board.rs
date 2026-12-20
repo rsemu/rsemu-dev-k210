@@ -1089,6 +1089,14 @@ fn an_idle_loop_is_skipped_and_the_board_is_where_running_it_leaves_it() {
     assert!(on_harts[1].idle_stats().0 > 0, "hart 1's wait was skipped");
 }
 
-#[cfg(any(feature = "machine-maix-dock", feature = "machine-maix-cube"))]
+#[cfg(any(
+    feature = "machine-maix-dock",
+    feature = "machine-maix-cube",
+    feature = "machine-yahboom-k210",
+    feature = "machine-wonder-mv",
+    feature = "machine-tzt-canmv",
+    feature = "machine-embed-fire-k210",
+    feature = "machine-wonder-k-pro",
+))]
 #[path = "k210_board/kits.rs"]
 mod kits;

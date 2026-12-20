@@ -40,7 +40,7 @@ rsemu-cpu-riscv = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-platform = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-display = { version = "0.2.4", default-features = false, optional = true }
-rsemu-dev-periph = { version = "0.2.5", default-features = false, optional = true }
+rsemu-dev-periph = { version = "0.2.10", default-features = false, optional = true }
 
 [dev-dependencies]
 # The families the integration tests' catalog composes (tests/common/mod.rs),
@@ -51,7 +51,7 @@ rsemu-dev-periph = { version = "0.2.5", default-features = false, optional = tru
 rsemu-cpu-riscv = { version = "0.2", features = ["cpu-riscv", "cpu-riscv-lift", "jit"] }
 rsemu-dev-storage = { version = "0.2", features = ["dev-flash-spinor"] }
 rsemu-dev-display = { version = "0.2.4", features = ["dev-st77xx", "dev-ili9488"] }
-rsemu-dev-periph = { version = "0.2.5", features = ["dev-camera", "dev-keypad-matrix", "dev-axp192", "dev-ft6x06"] }
+rsemu-dev-periph = { version = "0.2.10", features = ["dev-camera", "dev-keypad-matrix", "dev-axp192", "dev-ft6x06"] }
 
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
@@ -116,6 +116,21 @@ machine-maix-dock = ["machine-k210", "rsemu-dev-periph/dev-rotary-encoder"]
 
 # Sipeed Maix Cube with the square ST7789, OV7740, AXP173 and three-way key.
 machine-maix-cube = ["machine-k210", "rsemu-dev-periph/dev-axp192", "rsemu-dev-periph/dev-keypad-matrix"]
+
+# Yahboom K210 module v1.1 with a 240x320 ST7789, FT6x36 touch and GC2145 camera.
+machine-yahboom-k210 = ["machine-k210", "rsemu-dev-periph/dev-ft6x06", "rsemu-dev-periph/dev-keypad-matrix"]
+
+# Hiwonder WonderMV with a 240x320 ST7789, FT6x36 touch and GC2145 camera.
+machine-wonder-mv = ["machine-k210", "rsemu-dev-periph/dev-ft6x06", "rsemu-dev-periph/dev-keypad-matrix"]
+
+# TZT CanMV K210 with a 240x320 ST7789, FT6x36 touch and GC2145 camera.
+machine-tzt-canmv = ["machine-k210", "rsemu-dev-periph/dev-ft6x06", "rsemu-dev-periph/dev-keypad-matrix"]
+
+# Embed Fire K210 with a 240x320 ST7789V, CST816S touch and OV2640 camera.
+machine-embed-fire-k210 = ["machine-k210", "rsemu-dev-periph/dev-cst816s", "rsemu-dev-periph/dev-keypad-matrix"]
+
+# WonderK PRO with a 240x320 ST7789, GT911 touch and GC2145 camera.
+machine-wonder-k-pro = ["machine-k210", "rsemu-dev-periph/dev-gt911", "rsemu-dev-periph/dev-keypad-matrix"]
 
 # Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
 # every commit — the emulation core must never depend on `std` (ROADMAP.md §0).

@@ -79,6 +79,56 @@ pub static MAIX_CUBE: CatalogEntry = CatalogEntry {
     source: include_str!("../machines/maix-cube.machine"),
 };
 
+/// Yahboom K210 module v1.1 with FT6x36 touch and 2 buttons.
+#[cfg(feature = "machine-yahboom-k210")]
+#[cfg_attr(docsrs, doc(cfg(feature = "machine-yahboom-k210")))]
+pub static YAHBOOM_K210: CatalogEntry = CatalogEntry {
+    name: "yahboom-k210",
+    summary: "Yahboom K210 module v1.1 with a 240x320 ST7789, FT6x36 touch and GC2145 camera",
+    media: &["firmware", "flash"],
+    source: include_str!("../machines/yahboom-k210.machine"),
+};
+
+/// Hiwonder WonderMV with FT6x36 touch and 2 buttons.
+#[cfg(feature = "machine-wonder-mv")]
+#[cfg_attr(docsrs, doc(cfg(feature = "machine-wonder-mv")))]
+pub static WONDER_MV: CatalogEntry = CatalogEntry {
+    name: "wonder-mv",
+    summary: "Hiwonder WonderMV with a 240x320 ST7789, FT6x36 touch and GC2145 camera",
+    media: &["firmware", "flash"],
+    source: include_str!("../machines/wonder-mv.machine"),
+};
+
+/// TZT CanMV K210 with FT6x36 touch and 4 buttons.
+#[cfg(feature = "machine-tzt-canmv")]
+#[cfg_attr(docsrs, doc(cfg(feature = "machine-tzt-canmv")))]
+pub static TZT_CANMV: CatalogEntry = CatalogEntry {
+    name: "tzt-canmv",
+    summary: "TZT CanMV K210 with a 240x320 ST7789, FT6x36 touch and GC2145 camera",
+    media: &["firmware", "flash"],
+    source: include_str!("../machines/tzt-canmv.machine"),
+};
+
+/// Embed Fire K210 with CST816S touch and one button.
+#[cfg(feature = "machine-embed-fire-k210")]
+#[cfg_attr(docsrs, doc(cfg(feature = "machine-embed-fire-k210")))]
+pub static EMBED_FIRE_K210: CatalogEntry = CatalogEntry {
+    name: "embed-fire-k210",
+    summary: "Embed Fire K210 with a 240x320 ST7789V, CST816S touch and OV2640 camera",
+    media: &["firmware", "flash"],
+    source: include_str!("../machines/embed-fire-k210.machine"),
+};
+
+/// WonderK PRO with GT911 touch and 2 buttons.
+#[cfg(feature = "machine-wonder-k-pro")]
+#[cfg_attr(docsrs, doc(cfg(feature = "machine-wonder-k-pro")))]
+pub static WONDER_K_PRO: CatalogEntry = CatalogEntry {
+    name: "wonder-k-pro",
+    summary: "WonderK PRO with a 240x320 ST7789, GT911 touch and GC2145 camera",
+    media: &["firmware", "flash"],
+    source: include_str!("../machines/wonder-k-pro.machine"),
+};
+
 /// Add this family's boards, chip templates and built-in images to `c`, and
 /// register the families the boards' descriptions name.
 ///
@@ -108,6 +158,16 @@ pub(crate) fn register(c: &mut Catalog) -> rsemu_core::Result<()> {
             &MAIX_DOCK,
             #[cfg(feature = "machine-maix-cube")]
             &MAIX_CUBE,
+            #[cfg(feature = "machine-yahboom-k210")]
+            &YAHBOOM_K210,
+            #[cfg(feature = "machine-wonder-mv")]
+            &WONDER_MV,
+            #[cfg(feature = "machine-tzt-canmv")]
+            &TZT_CANMV,
+            #[cfg(feature = "machine-embed-fire-k210")]
+            &EMBED_FIRE_K210,
+            #[cfg(feature = "machine-wonder-k-pro")]
+            &WONDER_K_PRO,
         ];
         if !boards.is_empty() {
             rsemu_dev_periph::register(c)?;
