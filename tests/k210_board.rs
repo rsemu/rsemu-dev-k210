@@ -1088,3 +1088,7 @@ fn an_idle_loop_is_skipped_and_the_board_is_where_running_it_leaves_it() {
     assert_eq!(off_harts[1].idle_stats().0, 0, "skipping is off");
     assert!(on_harts[1].idle_stats().0 > 0, "hart 1's wait was skipped");
 }
+
+#[cfg(any(feature = "machine-maix-dock", feature = "machine-maix-cube"))]
+#[path = "k210_board/kits.rs"]
+mod kits;

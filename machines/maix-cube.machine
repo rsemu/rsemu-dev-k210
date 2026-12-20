@@ -1,0 +1,38 @@
+# Sipeed Maix Cube. Sipeed Wiki "MaixCube" identifies the OV7740, 1.3"
+# IPS display, AXP173 and three-way switch. Pads from selfcustody/MaixPy
+# f8e401ba projects/maixpy_cube/builtin_py/board.py and MaixPy's MCU LCD
+# defaults (MIT/Apache-2.0). Wiring adapted from wltemu machines/krux-cube.machine
+# (MIT, Copyright (c) 2026 Karpelès Lab Inc.). [?] marks assumptions.
+# No SD card, IMU, audio, LED/backlight control or host power key.
+
+include "k210-soc.machine"
+
+machine "maix-cube" extends "k210-soc" {
+  # SS3 (IO36) and SCLK (IO39) strobe the 8080 panel. The square module
+  # uses rows 0..239 and a quarter turn [?], inferred from the image
+  # placement with MaixPy rotation 2 and offset_h0 = 80.
+  object lcd "sitronix.st77xx" {
+    variant = "st7789", interface = "i8080-8", bus = "spi0", cs = 3
+    width = 240, height = 240, glass = "normally-black", mount = "anticlockwise"
+  }
+  wire fpioa.io38 -> lcd.dc
+  wire fpioa.io37 -> lcd.res
+
+  # I2C0 on SCL IO30 and SDA IO31. USB on ACIN at 100 mA [?].
+  object clk_pmu "clock" { clock = xtal / 26000 }
+  object pmu "xpowers.axp192" {
+    variant = "axp173", bus = "i2c0", clock = clk_pmu
+    acin-mv = 5000, acin-ma = 100
+  }
+
+  # The OV7740 revision MaixPy probes for, on its usual sensor bus [?].
+  object camera "camera.sensor" { model = "ov7740", bus = "i2c2", chip-id = 0x7742 }
+  wire dvp.reset -> camera.resetb
+  wire dvp.pwdn -> camera.pwdn
+
+  object buttons "keypad.matrix" { rows = 1, cols = 3, layout = "A,B,C" }
+  wire gnd -> buttons.row0
+  wire buttons.col0 -> fpioa.io10 { pull = "up" }
+  wire buttons.col1 -> fpioa.io16 { pull = "up" }
+  wire buttons.col2 -> fpioa.io11 { pull = "up" }
+}

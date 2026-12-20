@@ -59,6 +59,26 @@ pub static MAIX_AMIGO: CatalogEntry = CatalogEntry {
     source: include_str!("../machines/maix-amigo.machine"),
 };
 
+/// Maix Dock with a camera and an external click encoder on IO9–11.
+#[cfg(feature = "machine-maix-dock")]
+#[cfg_attr(docsrs, doc(cfg(feature = "machine-maix-dock")))]
+pub static MAIX_DOCK: CatalogEntry = CatalogEntry {
+    name: "maix-dock",
+    summary: "Sipeed Maix Dock with a 240x320 ST7789, GC0328 camera and rotary encoder",
+    media: &["firmware", "flash"],
+    source: include_str!("../machines/maix-dock.machine"),
+};
+
+/// Maix Cube with its square IPS display and three-way button.
+#[cfg(feature = "machine-maix-cube")]
+#[cfg_attr(docsrs, doc(cfg(feature = "machine-maix-cube")))]
+pub static MAIX_CUBE: CatalogEntry = CatalogEntry {
+    name: "maix-cube",
+    summary: "Sipeed Maix Cube with a 240x240 ST7789, OV7740 camera, AXP173 PMU and three-way button",
+    media: &["firmware", "flash"],
+    source: include_str!("../machines/maix-cube.machine"),
+};
+
 /// Add this family's boards, chip templates and built-in images to `c`, and
 /// register the families the boards' descriptions name.
 ///
@@ -76,24 +96,25 @@ pub(crate) fn register(c: &mut Catalog) -> rsemu_core::Result<()> {
         rsemu_dev_storage::register(c)?;
         c.add_machine(&K210_SOC)?;
         c.add_machine(&K210)?;
-    }
-    #[cfg(feature = "machine-m5stickv")]
-    {
-        rsemu_cpu_riscv::register(c)?;
-        rsemu_dev_display::register(c)?;
-        rsemu_dev_periph::register(c)?;
-        rsemu_dev_platform::register(c)?;
-        rsemu_dev_storage::register(c)?;
-        c.add_machine(&M5STICKV)?;
-    }
-    #[cfg(feature = "machine-maix-amigo")]
-    {
-        rsemu_cpu_riscv::register(c)?;
-        rsemu_dev_display::register(c)?;
-        rsemu_dev_periph::register(c)?;
-        rsemu_dev_platform::register(c)?;
-        rsemu_dev_storage::register(c)?;
-        c.add_machine(&MAIX_AMIGO)?;
+
+        // Every populated board extends machine-k210 and adds at least
+        // one device from the peripheral family.
+        let boards: &[&CatalogEntry] = &[
+            #[cfg(feature = "machine-m5stickv")]
+            &M5STICKV,
+            #[cfg(feature = "machine-maix-amigo")]
+            &MAIX_AMIGO,
+            #[cfg(feature = "machine-maix-dock")]
+            &MAIX_DOCK,
+            #[cfg(feature = "machine-maix-cube")]
+            &MAIX_CUBE,
+        ];
+        if !boards.is_empty() {
+            rsemu_dev_periph::register(c)?;
+            for board in boards {
+                c.add_machine(board)?;
+            }
+        }
     }
     Ok(())
 }

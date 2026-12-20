@@ -39,8 +39,8 @@ rsemu-bus = { version = "0.2", default-features = false, optional = true }
 rsemu-cpu-riscv = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-platform = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
-rsemu-dev-display = { version = "0.2", default-features = false, optional = true }
-rsemu-dev-periph = { version = "0.2", default-features = false, optional = true }
+rsemu-dev-display = { version = "0.2.4", default-features = false, optional = true }
+rsemu-dev-periph = { version = "0.2.5", default-features = false, optional = true }
 
 [dev-dependencies]
 # The families the integration tests' catalog composes (tests/common/mod.rs),
@@ -50,8 +50,8 @@ rsemu-dev-periph = { version = "0.2", default-features = false, optional = true 
 # FT6x06.
 rsemu-cpu-riscv = { version = "0.2", features = ["cpu-riscv", "cpu-riscv-lift", "jit"] }
 rsemu-dev-storage = { version = "0.2", features = ["dev-flash-spinor"] }
-rsemu-dev-display = { version = "0.2", features = ["dev-st77xx", "dev-ili9488"] }
-rsemu-dev-periph = { version = "0.2", features = ["dev-camera", "dev-keypad-matrix", "dev-axp192", "dev-ft6x06"] }
+rsemu-dev-display = { version = "0.2.4", features = ["dev-st77xx", "dev-ili9488"] }
+rsemu-dev-periph = { version = "0.2.5", features = ["dev-camera", "dev-keypad-matrix", "dev-axp192", "dev-ft6x06"] }
 
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
@@ -110,6 +110,12 @@ machine-m5stickv = ["machine-k210", "rsemu-dev-periph/dev-axp192", "rsemu-dev-pe
 # camera and its three buttons -- the board Krux's `maixpy_amigo` build runs
 # on. Adds no dependencies.
 machine-maix-amigo = ["machine-k210", "rsemu-dev-display", "rsemu-dev-display/dev-ili9488", "rsemu-dev-periph/dev-axp192", "rsemu-dev-periph/dev-ft6x06", "rsemu-dev-periph/dev-keypad-matrix", "cpu-riscv", "dev-camera", "dev-flash-spinor", "dev-k210", "rsemu-bus/bus-i2c", "rsemu-bus/bus-i8080", "rsemu-bus/bus-spi", "rsemu-core/dev-fdt", "rsemu-core/dev-medium", "rsemu-dev-platform/dev-riscv", "rsemu-dev-display/dev-st77xx", "rsemu-dev-platform/dev-uart-ns16550"]
+
+# Sipeed Maix Dock with a 240x320 ST7789, GC0328 camera and click encoder.
+machine-maix-dock = ["machine-k210", "rsemu-dev-periph/dev-rotary-encoder"]
+
+# Sipeed Maix Cube with the square ST7789, OV7740, AXP173 and three-way key.
+machine-maix-cube = ["machine-k210", "rsemu-dev-periph/dev-axp192", "rsemu-dev-periph/dev-keypad-matrix"]
 
 # Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
 # every commit — the emulation core must never depend on `std` (ROADMAP.md §0).

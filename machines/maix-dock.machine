@@ -1,0 +1,34 @@
+# Sipeed Maix Dock (M1/M1w) with the 2.4" display, GC0328 and optional
+# click encoder. The plain "k210" machine remains a display-only setup.
+#
+# Pin assignments from selfcustody/MaixPy f8e401ba, projects/maixpy_dock/
+# builtin_py/board.py, and the MaixPy MCU LCD defaults (MIT/Apache-2.0).
+# Sensor and dial from the Krux parts list. Wiring adapted from wltemu
+# machines/krux-dock.machine (MIT, Copyright (c) 2026 Karpelès Lab Inc.).
+# [?] marks assumptions without a schematic. No SD card, Wi-Fi or audio.
+
+include "k210-soc.machine"
+
+machine "maix-dock" extends "k210-soc" {
+  # The 8080 write strobe and CS are SPI0 SCLK (IO39) and SS3 (IO36).
+  # A normally white panel matches the board's invert = 0 setting [?].
+  object lcd "sitronix.st77xx" {
+    variant = "st7789", interface = "i8080-8", bus = "spi0", cs = 3
+    width = 240, height = 320, glass = "normally-white"
+  }
+  wire fpioa.io38 -> lcd.dc
+  wire fpioa.io37 -> lcd.res
+
+  # The DVP takes the pixels. MaixPy's usual I2C2 controls the sensor [?].
+  object camera "camera.sensor" { model = "gc0328", bus = "i2c2" }
+  wire dvp.reset -> camera.resetb
+  wire dvp.pwdn -> camera.pwdn
+
+  # Grounded contacts with pad pull-ups. Four edges per detent at a
+  # nominal 2 ms spacing [?], with the push switch independent of a turn.
+  object clk_dial "clock" { clock = xtal / 26000 }
+  object dial "rotary.encoder" { clock = clk_dial, edge-ticks = 2 }
+  wire dial.a    -> fpioa.io10 { pull = "up" }
+  wire dial.b    -> fpioa.io11 { pull = "up" }
+  wire dial.push -> fpioa.io9  { pull = "up" }
+}
