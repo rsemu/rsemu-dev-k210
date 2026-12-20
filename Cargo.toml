@@ -40,7 +40,7 @@ rsemu-cpu-riscv = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-platform = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-display = { version = "0.2.4", default-features = false, optional = true }
-rsemu-dev-periph = { version = "0.2.10", default-features = false, optional = true }
+rsemu-dev-periph = { version = "0.2.11", default-features = false, optional = true }
 
 [dev-dependencies]
 # The families the integration tests' catalog composes (tests/common/mod.rs),
@@ -51,7 +51,7 @@ rsemu-dev-periph = { version = "0.2.10", default-features = false, optional = tr
 rsemu-cpu-riscv = { version = "0.2", features = ["cpu-riscv", "cpu-riscv-lift", "jit"] }
 rsemu-dev-storage = { version = "0.2", features = ["dev-flash-spinor"] }
 rsemu-dev-display = { version = "0.2.4", features = ["dev-st77xx", "dev-ili9488"] }
-rsemu-dev-periph = { version = "0.2.10", features = ["dev-camera", "dev-keypad-matrix", "dev-axp192", "dev-ft6x06"] }
+rsemu-dev-periph = { version = "0.2.11", features = ["dev-camera", "dev-keypad-matrix", "dev-axp192", "dev-ft6x06"] }
 
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
